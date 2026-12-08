@@ -20,8 +20,8 @@ jobs:
     # i386 guest build fails (apt can't resolve hosts, groupadd can't reach audit).
     runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
           node-version: 24
           cache: npm
@@ -32,7 +32,7 @@ jobs:
       # npm test (verify.test.ts) has already checked every claim against
       # verified.json, so the guest isn't rebuilt and nothing is rerun.
       - id: vm-cache
-        uses: actions/cache/restore@v4
+        uses: actions/cache/restore@v6
         with:
           path: public/vm
           key: vm-${{ hashFiles('scripts/vm/Dockerfile', 'scripts/vm/le-init', 'scripts/vm/build-image.sh', 'scripts/vm/build-state.ts', 'scripts/vm/v86/**', 'src/vm/config.ts', 'package-lock.json') }}
@@ -49,7 +49,7 @@ jobs:
       - if: steps.vm-cache.outputs.cache-hit != 'true'
         run: npm run content:verify -- --all
       - if: steps.vm-cache.outputs.cache-hit != 'true'
-        uses: actions/cache/save@v4
+        uses: actions/cache/save@v6
         with:
           path: public/vm
           key: ${{ steps.vm-cache.outputs.cache-primary-key }}
@@ -58,7 +58,7 @@ jobs:
           BASE_PATH: /LE-010_prep/
       # SPA deep links: Pages serves 404.html for unknown paths.
       - run: cp dist/index.html dist/404.html
-      - uses: actions/upload-pages-artifact@v3
+      - uses: actions/upload-pages-artifact@v5
         with:
           path: dist
 
@@ -70,4 +70,4 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - id: deployment
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@v5
